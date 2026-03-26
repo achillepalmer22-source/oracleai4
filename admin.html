@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OracleAI — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080f;--surface:#111120;--s2:#181828;--border:#222235;--accent:#6c63ff;--accent2:#ff6b6b;--accent3:#00d4aa;--gold:#f5c842;--text:#eeeef8;--muted:#6666a0;--success:#22c55e;--danger:#ef4444;--grad1:linear-gradient(135deg,#6c63ff,#ff6b6b);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 10% 5%,rgba(108,99,255,.09) 0%,transparent 55%);pointer-events:none;z-index:0;}
+#login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.lbox{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:34px 30px;width:100%;max-width:370px;text-align:center;}
+.ladmin-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(245,200,66,.09);border:1px solid rgba(245,200,66,.28);border-radius:18px;padding:5px 14px;font-size:11px;color:var(--gold);font-weight:700;margin-bottom:18px;}
+.lic{width:60px;height:60px;background:var(--grad1);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px;box-shadow:0 0 28px rgba(108,99,255,.5);}
+.ltitle{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:5px;}
+.lsub{font-size:12px;color:var(--muted);margin-bottom:22px;}
+.linput{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;transition:border-color .2s;margin-bottom:9px;}
+.linput:focus{border-color:var(--accent);}
+.lbtn{width:100%;padding:11px;background:var(--grad1);border:none;border-radius:9px;color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:5px;}
+.lerr{font-size:11px;color:var(--accent2);margin-top:7px;display:none;}
+.lhint{font-size:10px;color:var(--muted);margin-top:11px;line-height:1.7;}
+#app{display:none;min-height:100vh;position:relative;z-index:1;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
+.hlogo{display:flex;align-items:center;gap:10px;}
+.hic{width:34px;height:34px;background:var(--grad1);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.htitle{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;}
+.had-badge{background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.22);color:var(--gold);font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.hright{display:flex;align-items:center;gap:9px;}
+.hbtn{padding:6px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+.h-outline{background:none;border:1px solid var(--border);color:var(--text);}
+.h-outline:hover{border-color:var(--accent);color:var(--accent);}
+.h-danger{background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.28);color:var(--danger);}
+.tabs{display:flex;gap:2px;padding:14px 22px 0;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto;}
+.tab{padding:9px 16px;border-radius:9px 9px 0 0;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;transition:all .2s;border:1px solid transparent;border-bottom:none;}
+.tab:hover{color:var(--text);}
+.tab.active{background:var(--bg);border-color:var(--border);color:var(--accent);position:relative;}
+.tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--bg);}
+.content{padding:22px;max-width:1160px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px;}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:16px;transition:all .2s;}
+.scard:hover{border-color:rgba(108,99,255,.28);transform:translateY(-2px);}
+.scard-icon{font-size:22px;margin-bottom:7px;}
+.scard-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:2px;}
+.scard-lbl{font-size:11px;color:var(--muted);}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;}
+.section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.atable{width:100%;border-collapse:collapse;font-size:12px;}
+.atable th{text-align:left;padding:9px 11px;color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border);}
+.atable td{padding:10px 11px;border-bottom:1px solid rgba(34,34,53,.5);vertical-align:middle;}
+.atable tr:hover td{background:rgba(108,99,255,.04);}
+.pp{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:700;}
+.pp.free{background:rgba(102,102,160,.14);color:var(--muted);}
+.pp.pro{background:rgba(108,99,255,.14);color:var(--accent);}
+.pp.vip{background:rgba(245,200,66,.14);color:var(--gold);}
+.pp.unlimited{background:rgba(0,212,170,.14);color:var(--accent3);}
+.abts{display:flex;gap:5px;flex-wrap:wrap;}
+.abtn{padding:4px 9px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:opacity .2s;}
+.abtn:hover{opacity:.75;}
+.abtn.g{background:rgba(34,197,94,.14);color:var(--success);border:1px solid rgba(34,197,94,.2);}
+.abtn.b{background:rgba(108,99,255,.14);color:var(--accent);border:1px solid rgba(108,99,255,.2);}
+.abtn.r{background:rgba(239,68,68,.14);color:var(--danger);border:1px solid rgba(239,68,68,.2);}
+.abtn.y{background:rgba(245,200,66,.14);color:var(--gold);border:1px solid rgba(245,200,66,.2);}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(34,34,53,.5);}
+.set-row:last-child{border-bottom:none;}
+.set-lbl{font-size:12px;font-weight:500;}
+.set-desc{font-size:10px;color:var(--muted);margin-top:2px;}
+.si{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;width:250px;outline:none;transition:border-color .2s;}
+.si:focus{border-color:var(--accent);}
+.sbtn{padding:8px 18px;background:var(--grad1);border:none;border-radius:8px;color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;margin-top:10px;}
+.sbtn:hover{opacity:.9;transform:translateY(-1px);}
+.info-box{background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.14);border-radius:9px;padding:13px;margin-top:14px;font-size:12px;color:var(--accent3);line-height:1.75;}
+.warn-box{background:rgba(108,99,255,.05);border:1px solid rgba(108,99,255,.14);border-radius:9px;padding:13px;margin-top:12px;font-size:12px;color:var(--accent);line-height:1.75;}
+.bcast-area{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:11px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;width:100%;resize:vertical;min-height:78px;outline:none;transition:border-color .2s;}
+.bcast-area:focus{border-color:var(--accent);}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 17px;font-size:12px;z-index:999;opacity:0;transform:translateY(7px);transition:all .3s;pointer-events:none;}
+#toast.show{opacity:1;transform:translateY(0);}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;padding:18px;}
+.modal-ov.open{display:flex;}
+.mbox{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px;width:100%;max-width:420px;}
+.mtitle{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:16px;}
+.mform{display:flex;flex-direction:column;gap:11px;}
+.mlabel{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.minput{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;width:100%;outline:none;}
+.minput:focus{border-color:var(--accent);}
+.mbtns{display:flex;gap:9px;margin-top:7px;}
+.mbtn{flex:1;padding:10px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;}
+.mbtn.ok{background:var(--grad1);border:none;color:white;}
+.mbtn.cancel{background:var(--s2);border:1px solid var(--border);color:var(--text);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+input[type=search]{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;flex:1;min-width:180px;outline:none;}
+select.filter-sel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;outline:none;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lbox">
+    <div class="ladmin-badge">🛡️ ACCÈS ADMIN SÉCURISÉ</div>
+    <div class="lic">🔮</div>
+    <div class="ltitle">Panel Administrateur</div>
+    <div class="lsub">OracleAI — Contrôle Total</div>
+    <input type="email" class="linput" id="ae" placeholder="Email admin">
+    <input type="password" class="linput" id="ap" placeholder="Mot de passe">
+    <button class="lbtn" onclick="adminLogin()">Accéder au Panel →</button>
+    <div class="lerr" id="lerr">Identifiants incorrects</div>
+    <div class="lhint">Par défaut :<br>Email : admin@oracleai.com<br>Mot de passe : OracleAdmin2024!<br>(Changez dans Sécurité)</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="hlogo"><div class="hic">🔮</div><div class="htitle">OracleAI Admin</div><span class="had-badge">👑 ADMIN</span></div>
+    <div class="hright">
+      <div style="font-size:11px;color:var(--muted)">👥 <span id="huc">0</span> utilisateurs</div>
+      <button class="hbtn h-outline" onclick="window.location.href='app.html'">→ App</button>
+      <button class="hbtn h-danger" onclick="adminLogout()">Déconnexion</button>
+    </div>
+  </header>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('dashboard',this)">📊 Dashboard</div>
+    <div class="tab" onclick="showTab('users',this)">👥 Utilisateurs</div>
+    <div class="tab" onclick="showTab('apikeys',this)">🔑 Clés API</div>
+    <div class="tab" onclick="showTab('stripe',this)">💳 Paiements</div>
+    <div class="tab" onclick="showTab('broadcast',this)">📢 Message</div>
+    <div class="tab" onclick="showTab('security',this)">🛡️ Sécurité</div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="tp-dashboard" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="scard"><div class="scard-icon">👥</div><div class="scard-val" id="st-total">0</div><div class="scard-lbl">Utilisateurs total</div></div>
+        <div class="scard"><div class="scard-icon">🆓</div><div class="scard-val" id="st-free">0</div><div class="scard-lbl">Comptes gratuits</div></div>
+        <div class="scard"><div class="scard-icon">💎</div><div class="scard-val" id="st-pro">0</div><div class="scard-lbl">Abonnés Pro</div></div>
+        <div class="scard"><div class="scard-icon">👑</div><div class="scard-val" id="st-vip">0</div><div class="scard-lbl">Abonnés VIP</div></div>
+        <div class="scard"><div class="scard-icon">✅</div><div class="scard-val" id="st-unl">0</div><div class="scard-lbl">Accès offerts</div></div>
+        <div class="scard"><div class="scard-icon">🌍</div><div class="scard-val" id="st-ctry">0</div><div class="scard-lbl">Pays</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">📋 Dernières inscriptions</div>
+        <div style="overflow-x:auto"><table class="atable"><thead><tr><th>Nom</th><th>Email</th><th>Plan</th><th>Pays</th><th>Date</th></tr></thead><tbody id="recent-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="tp-users" class="tab-panel">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <input type="search" id="usearch" placeholder="🔍 Nom ou email..." oninput="renderUsers()">
+        <select class="filter-sel" id="ufilter" onchange="renderUsers()"><option value="">Tous les plans</option><option value="free">Gratuit</option><option value="pro">Pro</option><option value="vip">VIP</option></select>
+        <span style="font-size:11px;color:var(--muted)" id="ucount">— utilisateurs</span>
+      </div>
+      <div class="section-card" style="overflow-x:auto">
+        <table class="atable"><thead><tr><th>#</th><th>Nom</th><th>Email</th><th>Plan</th><th>Accès</th><th>Timer</th><th>Pays</th><th>Inscrit</th><th>Actions</th></tr></thead><tbody id="users-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- API KEYS -->
+    <div id="tp-apikeys" class="tab-panel">
+      <div class="section-card">
+        <div class="section-title">🔑 Variables d'environnement Netlify</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px">⚠️ Les clés API sont configurées dans <strong>Netlify Dashboard → Site → Environment variables</strong>. Elles ne sont jamais exposées dans le code HTML. Entrez-les ici pour mémo seulement (non fonctionnel si pas sur Netlify).</p>
+        <div class="set-row"><div><div class="set-lbl">🤖 ANTHROPIC_KEY</div><div class="set-desc">Clé Claude — <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent)">console.anthropic.com</a></div></div><input type="password" class="si" id="gk-claude" placeholder="sk-ant-api03-..."></div>
+        <div class="set-row"><div><div class="set-lbl">⚽ FOOTBALL_DATA_KEY</div><div class="set-desc">Matchs, stats — <a href="https://www.football-data.org/client/register" target="_blank" style="color:var(--accent)">football-data.org</a> (gratuit)</div></div><input type="password" class="si" id="gk-football" placeholder="Clé football-data.org"></div>
+        <div class="set-row"><div><div class="set-lbl">📈 TWELVE_DATA_KEY</div><div class="set-desc">Graphiques trading — <a href="https://twelvedata.com/register" target="_blank" style="color:var(--accent)">twelvedata.com</a> (gratuit)</div></div><input type="password" class="si" id="gk-twelve" placeholder="Clé twelvedata.com"></div>
+        <div class="set-row"><div><div class="set-lbl">🎰 ODDS_API_KEY</div><div class="set-desc">Cotes bookmakers — <a href="https://the-odds-api.com" target="_blank" style="color:var(--accent)">the-odds-api.com</a></div></div><input type="password" class="si" id="gk-odds" placeholder="Clé the-odds-api.com"></div>
+        <button class="sbtn" onclick="saveGK()">💾 Sauvegarder (mémo local)</button>
+        <div class="info-box">
+          <strong>📋 Comment configurer sur Netlify (étapes exactes) :</strong><br>
+          1. Va sur <a href="https://app.netlify.com" target="_blank" style="color:var(--accent3)">app.netlify.com</a> → Ton site → <strong>Site configuration</strong><br>
+          2. Menu gauche → <strong>Environment variables</strong> → <strong>Add a variable</strong><br>
+          3. Ajoute ces 4 variables :<br>
+          &nbsp;&nbsp;• <strong>ANTHROPIC_KEY</strong> = ta clé sk-ant-...<br>
+          &nbsp;&nbsp;• <strong>FOOTBALL_DATA_KEY</strong> = ta clé football-data.org<br>
+          &nbsp;&nbsp;• <strong>TWELVE_DATA_KEY</strong> = ta clé twelvedata.com<br>
+          &nbsp;&nbsp;• <strong>ODDS_API_KEY</strong> = ta clé the-odds-api.com<br>
+          4. Clique <strong>Save</strong> → puis <strong>Deploys → Trigger deploy</strong> pour recharger
+        </div>
+      </div>
+    </div>
+
+    <!-- STRIPE -->
+    <div id="tp-stripe" class="tab-panel">
+      <div class="section-card">
+        <div class="section-title">💳 Liens de paiement Stripe</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Créez vos produits sur <a href="https://stripe.com" target="_blank" style="color:var(--accent)">stripe.com</a> puis collez les liens ici.</p>
+        <div class="set-row"><div><div class="set-lbl">💎 Lien Pro (~9.99€/mois)</div></div><input type="text" class="si" id="s-pro" placeholder="https://buy.stripe.com/..."></div>
+        <div class="set-row"><div><div class="set-lbl">👑 Lien VIP (~24.99€/mois)</div></div><input type="text" class="si" id="s-vip" placeholder="https://buy.stripe.com/..."></div>
+        <button class="sbtn" onclick="saveStripe()">💾 Sauvegarder</button>
+        <div class="warn-box">
+          <strong>📋 Créer un lien Stripe en 5 minutes :</strong><br>
+          1. <a href="https://dashboard.stripe.com" target="_blank" style="color:var(--accent)">dashboard.stripe.com</a> → Créer un compte<br>
+          2. <strong>Catalogue produits → Ajouter un produit</strong> → Nom: "OracleAI Pro" / Prix: 9.99€ / Récurrent mensuel<br>
+          3. <strong>Payment links → Nouveau lien</strong> → Sélectionner le produit → Créer<br>
+          4. Copier le lien et coller ci-dessus<br>
+          5. Répéter pour VIP à 24.99€/mois<br>
+          💱 Stripe gère automatiquement EUR, USD, XOF, GBP, CAD selon le pays du client
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">✅ Activer un abonnement manuellement</div>
+        <p style="font-size:12px;color:var(--muted)">Après confirmation du paiement Stripe, allez dans <strong>Utilisateurs → Actions → Changer plan</strong> pour upgrader l'utilisateur.</p>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div id="tp-broadcast" class="tab-panel">
+      <div class="section-card">
+        <div class="section-title">📢 Message global</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:13px">Ce message s'affiche en bannière pour tous les utilisateurs connectés.</p>
+        <textarea class="bcast-area" id="bcast-input" placeholder="Ex: ⚠️ Maintenance samedi 20h. Service interrompu 30 minutes."></textarea>
+        <div style="display:flex;gap:9px;margin-top:11px;flex-wrap:wrap">
+          <button class="sbtn" onclick="saveBcast()">📢 Publier</button>
+          <button class="sbtn" onclick="clearBcast()" style="background:var(--s2);border:1px solid var(--border);color:var(--text)">🗑 Supprimer</button>
+        </div>
+        <div style="margin-top:14px"><div style="font-size:11px;color:var(--muted);margin-bottom:5px">Message actuel :</div><div id="cur-bcast" style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px;font-size:12px;min-height:36px">Aucun message</div></div>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div id="tp-security" class="tab-panel">
+      <div class="section-card">
+        <div class="section-title">🛡️ Identifiants Admin</div>
+        <div class="set-row"><div><div class="set-lbl">Email admin</div></div><input type="email" class="si" id="new-email" placeholder="admin@oracleai.com"></div>
+        <div class="set-row"><div><div class="set-lbl">Nouveau mot de passe</div></div><input type="password" class="si" id="new-pass" placeholder="Nouveau mot de passe"></div>
+        <div class="set-row"><div><div class="set-lbl">Confirmer</div></div><input type="password" class="si" id="conf-pass" placeholder="Répéter"></div>
+        <button class="sbtn" onclick="updateCreds()">🔒 Mettre à jour</button>
+      </div>
+      <div class="section-card">
+        <div class="section-title">⚙️ Paramètres App</div>
+        <div class="set-row"><div><div class="set-lbl">Nom de l'app</div></div><input type="text" class="si" id="app-name" placeholder="OracleAI"></div>
+        <div class="set-row"><div><div class="set-lbl">Durée gratuite (heures)</div><div class="set-desc">Temps offert aux nouveaux comptes gratuits</div></div><input type="number" class="si" id="free-h" placeholder="5" min="1" max="720"></div>
+        <div class="set-row"><div><div class="set-lbl">Mode maintenance</div><div class="set-desc">Affiche un message à tous les utilisateurs</div></div><label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="maint" style="width:16px;height:16px;accent-color:var(--accent)"><span style="font-size:12px">Activer</span></label></div>
+        <button class="sbtn" onclick="saveAppSet()">💾 Sauvegarder</button>
+      </div>
+      <div class="section-card">
+        <div class="section-title">🗄️ Données</div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="sbtn" onclick="exportUsers()">📥 Exporter utilisateurs (JSON)</button>
+          <button class="sbtn" onclick="resetTimers()" style="background:rgba(245,200,66,.13);border:1px solid rgba(245,200,66,.28);color:var(--gold)">↺ Reset tous les timers</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal">
+  <div class="mbox">
+    <div class="mtitle" id="modal-title">Action</div>
+    <div class="mform" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let cfg = JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');
+const DEF_EMAIL='admin@oracleai.com', DEF_PASS='OracleAdmin2024!';
+
+window.addEventListener('load',()=>{
+  if(sessionStorage.getItem('oracleai_admin')==='1'){showApp();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')adminLogin();});
+
+function adminLogin(){
+  const e=document.getElementById('ae').value.trim(), p=document.getElementById('ap').value;
+  const ok_e=cfg.admin_email||DEF_EMAIL, ok_p=cfg.admin_password||DEF_PASS;
+  if(e===ok_e&&p===ok_p){sessionStorage.setItem('oracleai_admin','1');showApp();}
+  else{const el=document.getElementById('lerr');el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+}
+function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';loadAll();}
+function adminLogout(){sessionStorage.removeItem('oracleai_admin');location.reload();}
+
+function getUsers(){return JSON.parse(localStorage.getItem('oracleai_userlist')||'[]');}
+function getUser(email){return JSON.parse(localStorage.getItem(`oracleai_acc_${email}`)||'null');}
+function setUser(email,data){localStorage.setItem(`oracleai_acc_${email}`,JSON.stringify(data));const l=getUsers();const i=l.findIndex(u=>u.email===email);if(i>=0){l[i]={...l[i],plan:data.plan,adminFreeAccess:data.adminFreeAccess};localStorage.setItem('oracleai_userlist',JSON.stringify(l));}renderUsers();updateStats();}
+
+function loadAll(){updateStats();renderRecent();renderUsers();loadGK();loadStripe();loadBcast();loadSecurity();}
+
+function updateStats(){
+  const u=getUsers();
+  document.getElementById('st-total').textContent=u.length;
+  document.getElementById('st-free').textContent=u.filter(x=>x.plan==='free'&&!x.adminFreeAccess).length;
+  document.getElementById('st-pro').textContent=u.filter(x=>x.plan==='pro').length;
+  document.getElementById('st-vip').textContent=u.filter(x=>x.plan==='vip').length;
+  document.getElementById('st-unl').textContent=u.filter(x=>x.adminFreeAccess).length;
+  document.getElementById('st-ctry').textContent=new Set(u.map(x=>x.country).filter(Boolean)).size;
+  document.getElementById('huc').textContent=u.length;
+}
+
+function renderRecent(){
+  const u=getUsers().slice(-6).reverse();
+  document.getElementById('recent-tbody').innerHTML=u.length?u.map(u=>`<tr><td style="font-weight:600">${u.name||'—'}</td><td style="color:var(--muted)">${u.email}</td><td><span class="pp ${u.plan}">${(u.plan||'free').toUpperCase()}</span></td><td>${u.country||'—'}</td><td style="color:var(--muted);font-size:10px">${new Date(u.createdAt).toLocaleDateString('fr-FR')}</td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--muted)">Aucun utilisateur</td></tr>`;
+}
+
+function renderUsers(){
+  const u=getUsers(), search=(document.getElementById('usearch')?.value||'').toLowerCase(), fp=document.getElementById('ufilter')?.value||'';
+  const f=u.filter(x=>(!search||(x.name||'').toLowerCase().includes(search)||(x.email||'').toLowerCase().includes(search))&&(!fp||x.plan===fp));
+  document.getElementById('ucount').textContent=`${f.length} utilisateur(s)`;
+  const tb=document.getElementById('users-tbody'); if(!tb) return;
+  if(!f.length){tb.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">Aucun résultat</td></tr>`;return;}
+  tb.innerHTML=f.map((u,i)=>{
+    const fu=getUser(u.email)||u;
+    const usedMs=parseInt(localStorage.getItem(`oracleai_time_${u.email}`)||'0');
+    const rem=Math.max(0,5*3600000-usedMs);
+    const rh=Math.floor(rem/3600000),rm=Math.floor((rem%3600000)/60000);
+    const timer=u.plan!=='free'?'∞':`${rh}h${String(rm).padStart(2,'0')}`;
+    const acc=fu.adminFreeAccess?`<span class="pp unlimited">ILLIMITÉ ✅</span>`:`<span class="pp ${u.plan}">${(u.plan||'free').toUpperCase()}</span>`;
+    return`<tr><td style="color:var(--muted)">${i+1}</td><td style="font-weight:600">${u.name||'—'}</td><td style="color:var(--muted);font-size:11px">${u.email}</td><td><span class="pp ${u.plan}">${(u.plan||'free').toUpperCase()}</span></td><td>${acc}</td><td style="font-size:11px;color:${u.plan!=='free'?'var(--accent3)':'var(--muted)'}">${timer}</td><td style="font-size:11px">${u.country||'—'}</td><td style="color:var(--muted);font-size:10px">${new Date(u.createdAt).toLocaleDateString('fr-FR')}</td><td><div class="abts"><button class="abtn g" onclick="grantAccess('${u.email}')">✅ Offrir</button><button class="abtn b" onclick="changePlan('${u.email}')">🔄 Plan</button><button class="abtn y" onclick="resetTimer('${u.email}')">↺ Timer</button><button class="abtn r" onclick="banUser('${u.email}')">🚫 Bannir</button></div></td></tr>`;
+  }).join('');
+}
+
+function grantAccess(email){const u=getUser(email);if(!u)return;u.adminFreeAccess=true;setUser(email,u);toast(`✅ Accès illimité accordé à ${email}`);}
+function resetTimer(email){localStorage.removeItem(`oracleai_time_${email}`);const u=getUser(email);if(u){u.adminFreeAccess=false;setUser(email,u);}toast(`↺ Timer réinitialisé : ${email}`);renderUsers();}
+function resetTimers(){if(!confirm('Réinitialiser TOUS les timers ?'))return;getUsers().forEach(u=>localStorage.removeItem(`oracleai_time_${u.email}`));toast('↺ Tous les timers réinitialisés');}
+function banUser(email){if(!confirm(`Bannir ${email} ?`))return;const l=getUsers().filter(u=>u.email!==email);localStorage.setItem('oracleai_userlist',JSON.stringify(l));localStorage.removeItem(`oracleai_acc_${email}`);toast(`🚫 ${email} banni`);renderUsers();updateStats();}
+function changePlan(email){openModal(`Changer le plan — ${email}`,`<div><div class="mlabel">Nouveau plan</div><select class="minput" id="mp-sel"><option value="free">🆓 Gratuit</option><option value="pro">💎 Pro</option><option value="vip">👑 VIP</option></select></div><div class="mbtns"><button class="mbtn cancel" onclick="closeModal()">Annuler</button><button class="mbtn ok" onclick="applyPlan('${email}')">Confirmer</button></div>`);}
+function applyPlan(email){const plan=document.getElementById('mp-sel').value;const u=getUser(email);if(!u)return;u.plan=plan;setUser(email,u);closeModal();toast(`🔄 Plan ${plan.toUpperCase()} appliqué à ${email}`);}
+function exportUsers(){const b=new Blob([JSON.stringify(getUsers(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`oracleai_users_${new Date().toISOString().split('T')[0]}.json`;a.click();}
+
+function loadGK(){const c=JSON.parse(localStorage.getItem('oracleai_gkeys')||'{}');document.getElementById('gk-claude').value=c.claude||'';document.getElementById('gk-football').value=c.football||'';document.getElementById('gk-twelve').value=c.twelve||'';document.getElementById('gk-odds').value=c.odds||'';}
+function saveGK(){const c={claude:document.getElementById('gk-claude').value.trim(),football:document.getElementById('gk-football').value.trim(),twelve:document.getElementById('gk-twelve').value.trim(),odds:document.getElementById('gk-odds').value.trim()};localStorage.setItem('oracleai_gkeys',JSON.stringify(c));toast('✅ Mémo clés sauvegardé (à entrer aussi dans Netlify ENV)');}
+function loadStripe(){const c=JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');document.getElementById('s-pro').value=c.stripe_pro||'';document.getElementById('s-vip').value=c.stripe_vip||'';}
+function saveStripe(){cfg=JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');cfg.stripe_pro=document.getElementById('s-pro').value.trim();cfg.stripe_vip=document.getElementById('s-vip').value.trim();localStorage.setItem('oracleai_admin_config',JSON.stringify(cfg));toast('💳 Liens Stripe sauvegardés');}
+function loadBcast(){const m=localStorage.getItem('oracleai_broadcast')||'';document.getElementById('bcast-input').value=m;document.getElementById('cur-bcast').textContent=m||'Aucun message';}
+function saveBcast(){const m=document.getElementById('bcast-input').value.trim();localStorage.setItem('oracleai_broadcast',m);document.getElementById('cur-bcast').textContent=m||'Aucun message';toast('📢 Message publié !');}
+function clearBcast(){localStorage.removeItem('oracleai_broadcast');document.getElementById('bcast-input').value='';document.getElementById('cur-bcast').textContent='Aucun message';toast('🗑 Message supprimé');}
+function loadSecurity(){const c=JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');document.getElementById('new-email').value=c.admin_email||DEF_EMAIL;document.getElementById('free-h').value=c.free_hours||'5';document.getElementById('maint').checked=c.maintenance||false;document.getElementById('app-name').value=c.app_name||'OracleAI';}
+function updateCreds(){const e=document.getElementById('new-email').value.trim(),p=document.getElementById('new-pass').value,cp=document.getElementById('conf-pass').value;if(!e||!e.includes('@')){toast('❌ Email invalide');return;}if(p&&p!==cp){toast('❌ Mots de passe différents');return;}if(p&&p.length<6){toast('❌ Mot de passe trop court');return;}cfg=JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');cfg.admin_email=e;if(p)cfg.admin_password=p;localStorage.setItem('oracleai_admin_config',JSON.stringify(cfg));toast('🔒 Identifiants mis à jour');}
+function saveAppSet(){cfg=JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');cfg.free_hours=parseInt(document.getElementById('free-h').value)||5;cfg.maintenance=document.getElementById('maint').checked;cfg.app_name=document.getElementById('app-name').value.trim()||'OracleAI';localStorage.setItem('oracleai_admin_config',JSON.stringify(cfg));toast('✅ Paramètres sauvegardés');}
+
+function showTab(name,el){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(`tp-${name}`).classList.add('active');if(el)el.classList.add('active');}
+function openModal(title,html){document.getElementById('modal-title').textContent=title;document.getElementById('modal-body').innerHTML=html;document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+let tt;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3500);}
+</script>
+</body>
+</html>

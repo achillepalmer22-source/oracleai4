@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OracleAI — Football & Trading Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070f;--surface:#0f0f1c;--surface2:#161626;--border:#222235;
+  --accent:#6c63ff;--accent2:#ff6b6b;--accent3:#00d4aa;--gold:#f5c842;
+  --text:#eeeef8;--muted:#6666a0;
+  --grad1:linear-gradient(135deg,#6c63ff,#ff6b6b);
+  --grad2:linear-gradient(135deg,#00d4aa,#6c63ff);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%,rgba(108,99,255,0.13) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 40% at 85% 100%,rgba(0,212,170,0.08) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(255,107,107,0.04) 0%,transparent 65%);
+  pointer-events:none;z-index:0;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:rgba(7,7,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(34,34,53,0.5);}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.nav-logo-icon{width:36px;height:36px;background:var(--grad1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 18px rgba(108,99,255,0.45);animation:glow 3s ease-in-out infinite;}
+@keyframes glow{0%,100%{box-shadow:0 0 18px rgba(108,99,255,0.4)}50%{box-shadow:0 0 36px rgba(108,99,255,0.75)}}
+.nav-logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:26px;}
+.nav-link{color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:color .2s;}
+.nav-link:hover{color:var(--text);}
+.nav-cta{display:flex;gap:8px;}
+.btn-ghost{padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-primary{padding:7px 18px;background:var(--grad1);border:none;border-radius:8px;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+
+/* HERO */
+#hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 80px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.3);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:28px;animation:fadeup .7s ease;}
+@keyframes fadeup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(34px,7vw,70px);font-weight:800;line-height:1.08;letter-spacing:-2px;margin-bottom:22px;animation:fadeup .7s .1s ease both;}
+.grad-text{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.grad-text2{background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:clamp(14px,2.2vw,18px);color:var(--muted);max-width:560px;line-height:1.65;margin-bottom:36px;animation:fadeup .7s .2s ease both;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeup .7s .3s ease both;}
+.btn-hero{padding:14px 32px;background:var(--grad1);border:none;border-radius:12px;color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;box-shadow:0 8px 28px rgba(108,99,255,0.38);transition:all .2s;}
+.btn-hero:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(108,99,255,0.58);}
+.btn-hero2{padding:14px 32px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,0.02);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+.btn-hero2:hover{border-color:var(--accent3);color:var(--accent3);}
+.hero-stats{display:flex;gap:44px;margin-top:60px;animation:fadeup .7s .4s ease both;flex-wrap:wrap;justify-content:center;}
+.hstat-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hstat-label{font-size:11px;color:var(--muted);margin-top:2px;text-align:center;}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:80px 32px;}
+.slabel{text-align:center;font-size:11px;color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.stitle{text-align:center;font-family:'Syne',sans-serif;font-size:clamp(22px,3.5vw,38px);font-weight:800;margin-bottom:10px;line-height:1.2;}
+.ssub{text-align:center;color:var(--muted);font-size:14px;max-width:480px;margin:0 auto 44px;line-height:1.6;}
+.sdiv{width:56px;height:3px;background:var(--grad1);border-radius:3px;margin:0 auto 44px;}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;max-width:1080px;margin:0 auto;}
+.fcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;transition:all .3s;}
+.fcard:hover{border-color:rgba(108,99,255,.35);transform:translateY(-3px);box-shadow:0 10px 36px rgba(108,99,255,.12);}
+.fcard-icon{font-size:32px;margin-bottom:12px;}
+.fcard-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:7px;}
+.fcard-desc{font-size:13px;color:var(--muted);line-height:1.6;}
+.fcard-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.ftag{font-size:10px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2);color:var(--accent);padding:2px 8px;border-radius:5px;font-weight:600;}
+
+/* STEPS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;max-width:860px;margin:0 auto;}
+.step{text-align:center;padding:20px;}
+.step-num{width:46px;height:46px;background:var(--grad1);border-radius:13px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin:0 auto 14px;box-shadow:0 0 18px rgba(108,99,255,.38);}
+.step-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* PRICING */
+#pricing{scroll-margin-top:80px;}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:860px;margin:0 auto;}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;position:relative;transition:all .3s;}
+.pcard.featured{border-color:rgba(108,99,255,.5);background:linear-gradient(135deg,rgba(108,99,255,.07),rgba(255,107,107,.04));}
+.pcard.featured::before{content:'⭐ POPULAIRE';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--grad1);border-radius:20px;padding:4px 14px;font-size:10px;font-weight:700;color:white;white-space:nowrap;}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(108,99,255,.13);}
+.pplan{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;}
+.pprice{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;margin-bottom:4px;line-height:1;}
+.pprice .cur{font-size:18px;vertical-align:super;}
+.pprice .per{font-size:13px;color:var(--muted);font-weight:400;font-family:'Outfit',sans-serif;}
+.pdesc{font-size:12px;color:var(--muted);margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+.pfeatures{list-style:none;margin-bottom:22px;}
+.pfeatures li{display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:5px 0;}
+.pfeatures .ok{color:var(--accent3);flex-shrink:0;}
+.pfeatures .no{color:var(--muted);flex-shrink:0;}
+.pfeatures li.off{color:var(--muted);}
+.pbtn{width:100%;padding:11px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+.pbtn.free{background:var(--surface2);border:1px solid var(--border);color:var(--text);}
+.pbtn.free:hover{border-color:var(--muted);}
+.pbtn.pro{background:var(--grad1);border:none;color:white;box-shadow:0 6px 20px rgba(108,99,255,.3);}
+.pbtn.pro:hover{box-shadow:0 10px 28px rgba(108,99,255,.5);transform:translateY(-1px);}
+.pbtn.vip{background:linear-gradient(135deg,#f5c842,#ff9a3c);border:none;color:#1a1000;font-weight:800;}
+.pbtn.vip:hover{box-shadow:0 10px 28px rgba(245,200,66,.38);transform:translateY(-1px);}
+.multicurrency{text-align:center;margin-top:14px;font-size:11px;color:var(--muted);}
+
+/* AUTH MODAL */
+#auth-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);z-index:200;align-items:center;justify-content:center;padding:20px;}
+#auth-modal.open{display:flex;}
+.abox{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:30px;width:100%;max-width:400px;position:relative;animation:fadeup .3s ease;}
+.alogo{text-align:center;margin-bottom:20px;}
+.alogo-icon{width:52px;height:52px;background:var(--grad1);border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;box-shadow:0 0 22px rgba(108,99,255,.5);}
+.atitle{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;text-align:center;}
+.asub{font-size:12px;color:var(--muted);text-align:center;margin-top:3px;}
+.atabs{display:flex;background:var(--surface2);border-radius:9px;padding:3px;margin:18px 0;}
+.atab{flex:1;padding:7px;text-align:center;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s;color:var(--muted);}
+.atab.active{background:var(--accent);color:white;}
+.aform{display:flex;flex-direction:column;gap:12px;}
+.flabel{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px;}
+.finput{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%;}
+.finput:focus{border-color:var(--accent);}
+.fselect{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;width:100%;}
+.plan-opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.plan-opt{border:1px solid var(--border);border-radius:8px;padding:8px 5px;text-align:center;cursor:pointer;transition:all .2s;}
+.plan-opt:hover,.plan-opt.sel{border-color:var(--accent);background:rgba(108,99,255,.1);}
+.plan-opt-name{font-weight:700;font-size:12px;}
+.plan-opt-price{color:var(--muted);font-size:10px;margin-top:1px;}
+.fbtn{padding:12px;background:var(--grad1);border:none;border-radius:10px;color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;}
+.fbtn:hover{opacity:.9;transform:translateY(-1px);}
+.ferror{font-size:11px;color:var(--accent2);text-align:center;display:none;margin-top:-4px;}
+.ferror.show{display:block;}
+.close-modal{position:absolute;top:14px;right:14px;width:30px;height:30px;background:var(--surface2);border:none;border-radius:7px;cursor:pointer;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;}
+.stripe-note{background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.15);border-radius:8px;padding:9px;font-size:11px;color:var(--accent3);text-align:center;}
+
+footer{position:relative;z-index:1;padding:36px 32px;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:12px;}
+.footer-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.disclaimer{font-size:10px;max-width:580px;margin:10px auto 0;line-height:1.6;opacity:.55;}
+
+@media(max-width:768px){nav{padding:12px 16px;}.nav-links{display:none;}section{padding:60px 16px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="nav-logo-icon">🔮</div>
+    <div class="nav-logo-text">OracleAI</div>
+  </div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Fonctionnalités</span>
+    <span class="nav-link" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Comment ça marche</span>
+    <span class="nav-link" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Tarifs</span>
+  </div>
+  <div class="nav-cta">
+    <button class="btn-ghost" onclick="openAuth('login')">Connexion</button>
+    <button class="btn-primary" onclick="openAuth('register')">S'inscrire</button>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-badge">🔮 IA Football & Trading · Données temps réel</div>
+  <h1 class="hero-title">
+    Prédit le <span class="grad-text">football</span><br>
+    Analyse les <span class="grad-text2">marchés</span>
+  </h1>
+  <p class="hero-sub">Pronostics IA en temps réel, analyses multi-timeframe pour le trading, données officielles des 11 plus grands championnats mondiaux.</p>
+  <div class="hero-btns">
+    <button class="btn-hero" onclick="openAuth('register')">Commencer gratuitement →</button>
+    <button class="btn-hero2" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Voir les tarifs</button>
+  </div>
+  <div class="hero-stats">
+    <div><div class="hstat-val">11+</div><div class="hstat-label">Championnats live</div></div>
+    <div><div class="hstat-val">MTF</div><div class="hstat-label">Analyse trading</div></div>
+    <div><div class="hstat-val">100%</div><div class="hstat-label">Données réelles</div></div>
+    <div><div class="hstat-val">IA</div><div class="hstat-label">SMC / ICT</div></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="slabel">Fonctionnalités</div>
+  <h2 class="stitle">Tout en un seul endroit</h2>
+  <p class="ssub">Football, trading, classements — une plateforme propulsée par l'IA</p>
+  <div class="sdiv"></div>
+  <div class="features-grid">
+    <div class="fcard"><div class="fcard-icon">⚽</div><div class="fcard-title">Matchs Temps Réel</div><div class="fcard-desc">Scores live, matchs à venir et terminés via football-data.org. Actualisation automatique.</div><div class="fcard-tags"><span class="ftag">Premier League</span><span class="ftag">La Liga</span><span class="ftag">UCL</span><span class="ftag">+8</span></div></div>
+    <div class="fcard"><div class="fcard-icon">🔮</div><div class="fcard-title">Pronostics IA</div><div class="fcard-desc">Claude analyse la forme, H2H, statistiques pour générer pronostic, score exact, probabilités et paris alternatifs.</div><div class="fcard-tags"><span class="ftag">1/X/2</span><span class="ftag">Score exact</span><span class="ftag">BTTS</span><span class="ftag">Over/Under</span></div></div>
+    <div class="fcard"><div class="fcard-icon">📈</div><div class="fcard-title">Trading MTF</div><div class="fcard-desc">Graphiques réels Twelve Data + analyse IA multi-timeframe. Entrée, Stop Loss, 3 Take Profits calculés automatiquement.</div><div class="fcard-tags"><span class="ftag">Forex</span><span class="ftag">Crypto</span><span class="ftag">Gold</span><span class="ftag">SMC/ICT</span></div></div>
+    <div class="fcard"><div class="fcard-icon">🏆</div><div class="fcard-title">Classements Live</div><div class="fcard-desc">Tables de classement complètes avec forme récente, différence de buts, stats domicile/extérieur.</div><div class="fcard-tags"><span class="ftag">Points</span><span class="ftag">Forme</span><span class="ftag">Stats</span></div></div>
+    <div class="fcard"><div class="fcard-icon">🎨</div><div class="fcard-title">Interface Personnalisable</div><div class="fcard-desc">Couleurs du fond et des accents modifiables à volonté. Chaque utilisateur a son propre thème.</div><div class="fcard-tags"><span class="ftag">Couleurs custom</span><span class="ftag">Thème sombre</span></div></div>
+    <div class="fcard"><div class="fcard-icon">🛡️</div><div class="fcard-title">Panel Admin Complet</div><div class="fcard-desc">Gestion des utilisateurs, accès offerts, timers, clés API, paiements Stripe — contrôle total.</div><div class="fcard-tags"><span class="ftag">Gestion users</span><span class="ftag">Stripe</span><span class="ftag">Stats</span></div></div>
+  </div>
+</section>
+
+<section id="how" style="background:rgba(255,255,255,.01)">
+  <div class="slabel">Processus</div>
+  <h2 class="stitle">Comment ça fonctionne</h2>
+  <div class="sdiv"></div>
+  <div class="steps-grid">
+    <div class="step"><div class="step-num">1</div><div class="step-title">Inscrivez-vous</div><div class="step-desc">Compte gratuit en 30 secondes. 5h d'utilisation offertes immédiatement.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-title">Accédez à l'app</div><div class="step-desc">Interface complète football + trading disponible dès la connexion.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-title">Choisissez un match</div><div class="step-desc">Sélectionnez n'importe quel match parmi les 11 championnats disponibles.</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-title">Obtenez le signal</div><div class="step-desc">Pronostic complet avec probabilités, score, paris et analyse en quelques secondes.</div></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="slabel">Tarifs</div>
+  <h2 class="stitle">Choisissez votre plan</h2>
+  <p class="ssub">Commencez gratuitement, évoluez selon vos besoins</p>
+  <div class="sdiv"></div>
+  <div class="pricing-grid">
+    <div class="pcard">
+      <div class="pplan">GRATUIT</div>
+      <div class="pprice"><span class="cur"></span>0<span class="per"> /toujours</span></div>
+      <div class="pdesc">Découvrez sans engagement</div>
+      <ul class="pfeatures">
+        <li><span class="ok">✓</span> 5 heures d'utilisation</li>
+        <li><span class="ok">✓</span> 11 championnats football</li>
+        <li><span class="ok">✓</span> Analyses IA football</li>
+        <li><span class="ok">✓</span> Graphiques trading basiques</li>
+        <li class="off"><span class="no">✗</span> Analyse MTF trading</li>
+        <li class="off"><span class="no">✗</span> Classements temps réel</li>
+        <li class="off"><span class="no">✗</span> Alertes</li>
+      </ul>
+      <button class="pbtn free" onclick="openAuth('register','free')">Commencer gratuitement</button>
+    </div>
+    <div class="pcard featured">
+      <div class="pplan">PRO 💎</div>
+      <div class="pprice"><span class="cur">€</span>9.99<span class="per"> /mois</span></div>
+      <div class="pdesc">Pour les parieurs et traders actifs</div>
+      <ul class="pfeatures">
+        <li><span class="ok">✓</span> <strong>Accès illimité</strong></li>
+        <li><span class="ok">✓</span> Tous les championnats</li>
+        <li><span class="ok">✓</span> Analyses IA illimitées</li>
+        <li><span class="ok">✓</span> Analyse MTF trading complète</li>
+        <li><span class="ok">✓</span> Signaux SMC/ICT + niveaux</li>
+        <li><span class="ok">✓</span> Classements temps réel</li>
+        <li class="off"><span class="no">✗</span> Alertes email</li>
+      </ul>
+      <button class="pbtn pro" onclick="openAuth('register','pro')">Passer Pro →</button>
+    </div>
+    <div class="pcard">
+      <div class="pplan">VIP 👑</div>
+      <div class="pprice"><span class="cur">€</span>24.99<span class="per"> /mois</span></div>
+      <div class="pdesc">Pour les professionnels sérieux</div>
+      <ul class="pfeatures">
+        <li><span class="ok">✓</span> <strong>Tout Pro inclus</strong></li>
+        <li><span class="ok">✓</span> Alertes email auto</li>
+        <li><span class="ok">✓</span> Alertes navigateur push</li>
+        <li><span class="ok">✓</span> Historique des analyses</li>
+        <li><span class="ok">✓</span> Score exact avancé</li>
+        <li><span class="ok">✓</span> Support prioritaire</li>
+        <li><span class="ok">✓</span> Accès anticipé nouveautés</li>
+      </ul>
+      <button class="pbtn vip" onclick="openAuth('register','vip')">Passer VIP 👑</button>
+    </div>
+  </div>
+  <div class="multicurrency">💱 Paiement : EUR € · USD $ · XOF CFA · GBP £ · CAD $ — <span style="color:var(--accent3)">Stripe sécurisé</span></div>
+</section>
+
+<footer>
+  <div class="footer-logo">🔮 OracleAI</div>
+  <div>Intelligence Artificielle pour Football & Trading</div>
+  <div class="disclaimer">⚠️ OracleAI est un outil d'analyse et d'aide à la décision. Les pronostics ne constituent pas des conseils financiers. Pariez et tradez de façon responsable.</div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal">
+  <div class="abox">
+    <button class="close-modal" onclick="closeAuth()">✕</button>
+    <div class="alogo">
+      <div class="alogo-icon">🔮</div>
+      <div class="atitle" id="atitle">Connexion</div>
+      <div class="asub" id="asub">Accédez à votre compte OracleAI</div>
+    </div>
+    <div class="atabs">
+      <div class="atab active" id="tab-login" onclick="switchTab('login')">Connexion</div>
+      <div class="atab" id="tab-register" onclick="switchTab('register')">Inscription</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login" class="aform">
+      <div><div class="flabel">Email</div><input type="email" class="finput" id="l-email" placeholder="votre@email.com"></div>
+      <div><div class="flabel">Mot de passe</div><input type="password" class="finput" id="l-pass" placeholder="••••••••"></div>
+      <div class="ferror" id="l-error">Identifiants incorrects</div>
+      <button class="fbtn" onclick="doLogin()">Se connecter →</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" class="aform" style="display:none">
+      <div><div class="flabel">Prénom / Nom</div><input type="text" class="finput" id="r-name" placeholder="Jean Dupont"></div>
+      <div><div class="flabel">Email</div><input type="email" class="finput" id="r-email" placeholder="votre@email.com"></div>
+      <div><div class="flabel">Mot de passe</div><input type="password" class="finput" id="r-pass" placeholder="Minimum 6 caractères"></div>
+      <div>
+        <div class="flabel">Pays</div>
+        <select class="fselect" id="r-country">
+          <option value="">Sélectionner...</option>
+          <option value="FR">🇫🇷 France</option><option value="BE">🇧🇪 Belgique</option>
+          <option value="CI">🇨🇮 Côte d'Ivoire</option><option value="SN">🇸🇳 Sénégal</option>
+          <option value="CM">🇨🇲 Cameroun</option><option value="MA">🇲🇦 Maroc</option>
+          <option value="DZ">🇩🇿 Algérie</option><option value="TN">🇹🇳 Tunisie</option>
+          <option value="CG">🇨🇬 Congo</option><option value="CD">🇨🇩 RD Congo</option>
+          <option value="GA">🇬🇦 Gabon</option><option value="GN">🇬🇳 Guinée</option>
+          <option value="ML">🇲🇱 Mali</option><option value="BF">🇧🇫 Burkina Faso</option>
+          <option value="TG">🇹🇬 Togo</option><option value="BJ">🇧🇯 Bénin</option>
+          <option value="CH">🇨🇭 Suisse</option><option value="CA">🇨🇦 Canada</option>
+          <option value="OTHER">🌍 Autre</option>
+        </select>
+      </div>
+      <div>
+        <div class="flabel">Plan</div>
+        <div class="plan-opts">
+          <div class="plan-opt sel" id="po-free" onclick="selPlan('free')"><div class="plan-opt-name">Gratuit</div><div class="plan-opt-price">0€ / 5h</div></div>
+          <div class="plan-opt" id="po-pro" onclick="selPlan('pro')"><div class="plan-opt-name">Pro 💎</div><div class="plan-opt-price">9.99€/mois</div></div>
+          <div class="plan-opt" id="po-vip" onclick="selPlan('vip')"><div class="plan-opt-name">VIP 👑</div><div class="plan-opt-price">24.99€/mois</div></div>
+        </div>
+      </div>
+      <div class="stripe-note" id="stripe-note" style="display:none">🔒 Redirection vers Stripe pour le paiement sécurisé après inscription.</div>
+      <div class="ferror" id="r-error">Erreur inscription</div>
+      <button class="fbtn" onclick="doRegister()">Créer mon compte →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selPlanVal = 'free';
+
+window.addEventListener('load', () => {
+  if (localStorage.getItem('oracleai_user')) window.location.href = 'app.html';
+  if (window.location.hash === '#pricing') setTimeout(() => document.getElementById('pricing').scrollIntoView({behavior:'smooth'}), 400);
+});
+
+function openAuth(tab, plan) {
+  document.getElementById('auth-modal').classList.add('open');
+  switchTab(tab);
+  if (plan) selPlan(plan);
+}
+function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+document.getElementById('auth-modal').addEventListener('click', e => { if (e.target.id === 'auth-modal') closeAuth(); });
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display = tab === 'login' ? 'flex' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'flex' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('atitle').textContent = tab === 'login' ? 'Connexion' : 'Créer un compte';
+  document.getElementById('asub').textContent = tab === 'login' ? 'Accédez à votre compte OracleAI' : 'Commencez à prédire le futur';
+}
+
+function selPlan(plan) {
+  selPlanVal = plan;
+  ['free','pro','vip'].forEach(p => document.getElementById(`po-${p}`).classList.toggle('sel', p === plan));
+  document.getElementById('stripe-note').style.display = plan !== 'free' ? 'block' : 'none';
+}
+
+function doRegister() {
+  const name = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass = document.getElementById('r-pass').value;
+  const country = document.getElementById('r-country').value;
+  const err = document.getElementById('r-error');
+  err.classList.remove('show');
+
+  if (!name) return showErr(err, 'Entrez votre nom');
+  if (!email || !email.includes('@')) return showErr(err, 'Email invalide');
+  if (pass.length < 6) return showErr(err, 'Mot de passe trop court (min 6 car.)');
+  if (!country) return showErr(err, 'Sélectionnez votre pays');
+  if (localStorage.getItem(`oracleai_acc_${email}`)) return showErr(err, 'Email déjà utilisé');
+
+  const user = { id:'u_'+Date.now(), name, email, country, plan:selPlanVal, password:btoa(pass), createdAt:new Date().toISOString(), adminFreeAccess:false };
+  localStorage.setItem(`oracleai_acc_${email}`, JSON.stringify(user));
+  localStorage.setItem('oracleai_user', JSON.stringify(user));
+
+  const list = JSON.parse(localStorage.getItem('oracleai_userlist')||'[]');
+  list.push({id:user.id,name,email,plan:selPlanVal,country,createdAt:user.createdAt});
+  localStorage.setItem('oracleai_userlist', JSON.stringify(list));
+
+  if (selPlanVal !== 'free') {
+    const cfg = JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');
+    const link = selPlanVal === 'pro' ? cfg.stripe_pro : cfg.stripe_vip;
+    if (link) { window.location.href = link; return; }
+    alert(`Compte créé ✅\nPlan ${selPlanVal.toUpperCase()} choisi.\nContactez l'admin pour activer votre accès après paiement.`);
+  }
+  window.location.href = 'app.html';
+}
+
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  const err = document.getElementById('l-error');
+  err.classList.remove('show');
+
+  const cfg = JSON.parse(localStorage.getItem('oracleai_admin_config')||'{}');
+  if (email === (cfg.admin_email||'admin@oracleai.com') && pass === (cfg.admin_password||'OracleAdmin2024!')) {
+    window.location.href = 'admin.html'; return;
+  }
+  const stored = localStorage.getItem(`oracleai_acc_${email}`);
+  if (!stored) return showErr(err, 'Compte introuvable');
+  const user = JSON.parse(stored);
+  if (atob(user.password) !== pass) return showErr(err, 'Mot de passe incorrect');
+  localStorage.setItem('oracleai_user', JSON.stringify(user));
+  window.location.href = 'app.html';
+}
+
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !document.getElementById('auth-modal').classList.contains('open')) return;
+  document.getElementById('form-login').style.display !== 'none' ? doLogin() : doRegister();
+});
+</script>
+</body>
+</html>

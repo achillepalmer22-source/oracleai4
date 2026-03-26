@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/football/:path*", "destination": "/api/football" },
+    { "source": "/api/trading/:path*", "destination": "/api/trading" },
+    { "source": "/api/claude", "destination": "/api/claude" }
+  ]
+}
