@@ -693,7 +693,7 @@ async function runMTF() {
   document.getElementById('signal-box').style.display='none';
 
   const a=ASSETS.find(x=>x.s===currentAsset)||ASSETS[0];
-  const tfs=['1day','4h','1h','15min'], tfl={1day:'D1','4h':'H4','1h':'H1','15min':'M15'};
+  const tfs=['1day','4h','1h','15min'], tfl={'1day':'D1','4h':'H4','1h':'H1','15min':'M15'};
   const tfData={};
 
   for(const tf of tfs){
